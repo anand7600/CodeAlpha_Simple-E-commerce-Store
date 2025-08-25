@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJ Commerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+        }
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4f46e5;
+            transition: width 0.3s ease;
+        }
+        .nav-item:hover::after, .nav-item.active::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-indigo-600" id="home-link">SJ Commerce</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#" class="nav-item active" data-page="products">Home</a>
+                <a href="#" class="nav-item" data-page="about">About</a>
+                <a href="#" class="nav-item" data-page="contact">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600 hover:text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-indigo-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <div id="auth-links">
+                    <button class="nav-item" data-page="login">Login</button>
+                </div>
+                <div id="user-info" class="hidden items-center">
+                    <span id="username-display" class="font-semibold mr-4"></span>
+                    <a href="#" class="nav-item" data-page="profile">Profile</a>
+                    <button id="logout-button" class="ml-4 text-sm text-red-500 hover:underline">Logout</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto px-6 py-8">
+
+        <!-- Product Listing Page -->
+        <div id="products-page">
+            <h1 class="text-3xl font-bold mb-8 text-center">Our Products</h1>
+            <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+        </div>
+
+        <!-- Product Detail Page -->
+        <div id="product-detail-page" class="hidden"></div>
+        
+        <!-- Order Detail Page -->
+        <div id="order-detail-page" class="hidden"></div>
+
+        <!-- Cart Page -->
+        <div id="cart-page" class="hidden"></div>
+        
+        <!-- About Page -->
+        <div id="about-page" class="hidden max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+            <h1 class="text-3xl font-bold mb-6 text-center">About SJ Commerce</h1>
+            <p class="text-lg text-gray-700 mb-4">
+                Welcome to SJ Commerce, your number one source for all things tech. We're dedicated to giving you the very best of electronics, with a focus on quality, customer service, and uniqueness.
+            </p>
+            <p class="text-lg text-gray-700 mb-4">
+                Founded in 2025, SJ Commerce has come a long way from its beginnings. When we first started out, our passion for providing the best equipment for our fellow tech enthusiasts drove us to do intense research, and gave us the impetus to turn hard work and inspiration into to a booming online store. We now serve customers all over the world, and are thrilled to be a part of the quirky, eco-friendly, fair trade wing of the electronics industry.
+            </p>
+            <p class="text-lg text-gray-700">
+                We hope you enjoy our products as much as we enjoy offering them to you. If you have any questions or comments, please don't hesitate to contact us.
+            </p>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact-page" class="hidden max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+            <h1 class="text-3xl font-bold mb-6 text-center">Contact Us</h1>
+            <form id="contact-form" class="space-y-6">
+                <div>
+                    <label for="contact-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                    <input type="text" id="contact-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+                <div>
+                    <label for="contact-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="contact-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+                <div>
+                    <div class="flex justify-between">
+                        <label for="contact-message" class="block text-sm font-medium text-gray-700">Message</label>
+                        <span id="char-count" class="text-sm text-gray-500">0 / 1200 characters</span>
+                    </div>
+                    <textarea id="contact-message" rows="4" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" maxlength="1200" required></textarea>
+                </div>
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Send Message
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile-page" class="hidden"></div>
+        
+        <!-- Login/Register Page -->
+        <div id="login-page" class="hidden">
+             <div id="login-form-container" class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-center mb-6">Login</h2>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="email" class="block text-gray-700 mb-2">Email Address</label>
+                        <input type="email" id="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors">Login</button>
+                </form>
+                <p class="text-center mt-4">
+                    Don't have an account? <a href="#" id="show-register" class="text-indigo-600 hover:underline">Register here</a>
+                </p>
+            </div>
+             <div id="register-form-container" class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md mt-8 hidden">
+                <h2 class="text-2xl font-bold text-center mb-6">Register</h2>
+                <form id="register-form">
+                    <div class="mb-4">
+                        <label for="reg-username" class="block text-gray-700 mb-2">Username</label>
+                        <input type="text" id="reg-username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="reg-email" class="block text-gray-700 mb-2">Email Address</label>
+                        <input type="email" id="reg-email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="reg-password" class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="reg-password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors">Register</button>
+                </form>
+                 <p class="text-center mt-4">
+                    Already have an account? <a href="#" id="show-login" class="text-indigo-600 hover:underline">Login here</a>
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12 py-8 border-t">
+        <div class="container mx-auto px-6 text-center text-gray-600">
+            <p>&copy; 2025 SJ Commerce. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Message Modal -->
+    <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white p-6 rounded-lg shadow-lg text-center min-w-[300px]">
+            <p id="modal-message" class="mb-4"></p>
+            <button id="modal-close" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">Close</button>
+        </div>
+    </div>
+
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3001';
+
+        // --- STATE MANAGEMENT ---
+        let products = [];
+        let cart = [];
+        let currentPage = 'products';
+        let currentUser = null;
+
+        // --- DOM ELEMENTS ---
+        const mainContent = document.getElementById('main-content');
+        const pages = {
+            products: document.getElementById('products-page'),
+            productDetail: document.getElementById('product-detail-page'),
+            orderDetail: document.getElementById('order-detail-page'),
+            cart: document.getElementById('cart-page'),
+            login: document.getElementById('login-page'),
+            about: document.getElementById('about-page'),
+            contact: document.getElementById('contact-page'),
+            profile: document.getElementById('profile-page'),
+        };
+        const productList = document.getElementById('product-list');
+        const cartButton = document.getElementById('cart-button');
+        const cartCount = document.getElementById('cart-count');
+        const navItems = document.querySelectorAll('.nav-item');
+        const messageModal = document.getElementById('message-modal');
+        const modalMessage = document.getElementById('modal-message');
+        const modalClose = document.getElementById('modal-close');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const authLinks = document.getElementById('auth-links');
+        const userInfo = document.getElementById('user-info');
+        const usernameDisplay = document.getElementById('username-display');
+        const logoutButton = document.getElementById('logout-button');
+        const contactForm = document.getElementById('contact-form');
+        const contactMessageInput = document.getElementById('contact-message');
+        const charCount = document.getElementById('char-count');
+
+        // --- API FUNCTIONS ---
+        async function fetchProducts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/products`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                products = await response.json();
+                if (products.length === 0) {
+                     productList.innerHTML = `<p class="col-span-full text-center text-gray-500">No products found. Please run the seeder script to populate the database.</p>`;
+                } else {
+                    renderProducts();
+                }
+            } catch (error) {
+                console.error('Failed to fetch products:', error);
+                productList.innerHTML = '<p class="col-span-full text-center text-red-500">Could not load products. Is the backend server running?</p>';
+            }
+        }
+
+        async function fetchProduct(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/products/${id}`);
+                if (!response.ok) throw new Error('Product not found');
+                return await response.json();
+            } catch (error) {
+                console.error(`Failed to fetch product ${id}:`, error);
+                return null;
+            }
+        }
+        
+        async function fetchUserOrders(userId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/orders/myorders/${userId}`);
+                if (!response.ok) throw new Error('Could not fetch orders');
+                return await response.json();
+            } catch (error) {
+                console.error('Failed to fetch orders:', error);
+                return [];
+            }
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderProducts() {
+            productList.innerHTML = '';
+            products.forEach(product => {
+                const itemInCart = cart.find(item => item.id === product._id);
+                
+                let cartButtonHTML;
+                if (itemInCart) {
+                    cartButtonHTML = `
+                        <div class="flex items-center justify-center border border-gray-300 rounded-lg">
+                            <button class="quantity-change-btn p-2" data-product-id="${product._id}" data-change="-1">-</button>
+                            <span class="px-4">${itemInCart.quantity}</span>
+                            <button class="quantity-change-btn p-2" data-product-id="${product._id}" data-change="1">+</button>
+                        </div>
+                    `;
+                } else {
+                    cartButtonHTML = `
+                        <button class="add-to-cart-btn w-full bg-indigo-100 text-indigo-700 py-2 rounded-lg hover:bg-indigo-200 transition-colors" data-product-id="${product._id}">Add to Cart</button>
+                    `;
+                }
+
+                const productCard = `
+                    <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="cursor-pointer" data-product-id="${product._id}">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e0e0e0/ffffff?text=Image+Not+Found';">
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg">${product.name}</h3>
+                                <p class="text-gray-600 mt-1">$${product.price.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <div class="p-4 pt-0 flex flex-col gap-2">
+                            ${cartButtonHTML}
+                            <button class="buy-now-btn w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors" data-product-id="${product._id}">Buy Now</button>
+                        </div>
+                    </div>
+                `;
+                productList.innerHTML += productCard;
+            });
+        }
+
+        async function renderProductDetail(productId) {
+            const product = await fetchProduct(productId);
+            if (!product) {
+                pages.productDetail.innerHTML = `<p>Product not found.</p>`;
+                showPage('productDetail');
+                return;
+            }
+            
+            const detailHTML = `
+                <div class="flex flex-col md:flex-row gap-8">
+                    <div class="md:w-1/2">
+                         <img src="${product.image}" alt="${product.name}" class="w-full rounded-lg shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/600x600/e0e0e0/ffffff?text=Image+Not+Found';">
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="text-4xl font-bold mb-4">${product.name}</h2>
+                        <p class="text-2xl text-indigo-600 mb-4">$${product.price.toFixed(2)}</p>
+                        <p class="text-gray-700 mb-6">${product.description}</p>
+                        <div class="flex items-center gap-4">
+                             <input type="number" value="1" min="1" class="quantity-input w-20 border rounded-lg p-2 text-center" data-product-id="${product._id}">
+                             <button class="add-to-cart-btn flex-1 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors" data-product-id="${product._id}">Add to Cart</button>
+                        </div>
+                         <button class="buy-now-btn w-full mt-4 bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors" data-product-id="${product._id}">Buy Now</button>
+                    </div>
+                </div>
+                 <button id="back-to-products" class="mt-8 text-indigo-600 hover:underline">&larr; Back to Products</button>
+            `;
+            pages.productDetail.innerHTML = detailHTML;
+            showPage('productDetail');
+        }
+
+        async function renderCart() {
+            const cartContainer = document.getElementById('cart-page');
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `
+                    <h1 class="text-3xl font-bold mb-8">Your Shopping Cart</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p>Your cart is empty.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let cartItemsHTML = '';
+            let subtotal = 0;
+
+            const cartProductDetails = await Promise.all(
+                cart.map(item => fetchProduct(item.id))
+            );
+
+            cart.forEach(item => {
+                const product = cartProductDetails.find(p => p && p._id === item.id);
+                if (!product) return;
+
+                cartItemsHTML += `
+                    <div class="flex justify-between items-center border-b py-4">
+                        <div class="flex items-center gap-4">
+                            <img src="${product.image}" alt="${product.name}" class="w-16 h-16 object-cover rounded-md" onerror="this.onerror=null;this.src='https://placehold.co/100x100/e0e0e0/ffffff?text=Img';">
+                            <div>
+                                <h4 class="font-semibold">${product.name}</h4>
+                                <p class="text-sm text-gray-500">$${product.price.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <input type="number" value="${item.quantity}" min="1" class="cart-quantity-input w-16 border rounded-lg p-1 text-center" data-product-id="${product._id}">
+                            <p class="font-semibold w-20 text-right">$${(product.price * item.quantity).toFixed(2)}</p>
+                            <button class="remove-from-cart-btn text-red-500 hover:text-red-700 text-2xl" data-product-id="${product._id}">&times;</button>
+                        </div>
+                    </div>
+                `;
+                subtotal += product.price * item.quantity;
+            });
+
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+
+            cartContainer.innerHTML = `
+                <h1 class="text-3xl font-bold mb-8">Your Shopping Cart</h1>
+                <div class="bg-white p-6 rounded-lg shadow-md">${cartItemsHTML}</div>
+                <div class="mt-8 max-w-sm ml-auto bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+                    <div class="flex justify-between mb-2"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+                    <div class="flex justify-between mb-2"><span>Tax (10%)</span><span>$${tax.toFixed(2)}</span></div>
+                    <div class="flex justify-between font-bold text-lg border-t pt-2"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+                    <button id="checkout-btn" class="w-full mt-6 bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition-colors">Proceed to Checkout</button>
+                </div>
+            `;
+        }
+
+        async function renderProfilePage(isEditing = false) {
+            if (!currentUser) {
+                showPage('login');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/users/profile/${currentUser.id}`);
+                if (!response.ok) throw new Error('Could not fetch user profile.');
+                const userProfile = await response.json();
+                currentUser = {...currentUser, ...userProfile};
+
+                const orders = await fetchUserOrders(currentUser.id);
+                let ordersHTML = '<p>You have no past orders.</p>';
+                if (orders.length > 0) {
+                     ordersHTML = orders.map(order => `
+                        <div class="border p-4 rounded-lg hover:bg-gray-50 cursor-pointer" data-order-id="${order._id}">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-semibold">Order #${order._id.substring(0, 8)}</h4>
+                                <p class="text-sm text-gray-600">Date: ${new Date(order.createdAt).toLocaleDateString()}</p>
+                            </div>
+                            <p class="font-bold mt-2">Total: $${order.totalPrice.toFixed(2)}</p>
+                        </div>
+                    `).join('');
+                }
+                
+                const address = currentUser.address || {};
+                
+                const profileDetailsHTML = isEditing ? `
+                    <form id="profile-form" class="space-y-4">
+                        <h2 class="text-2xl font-semibold mb-4">User Details</h2>
+                        <div>
+                            <label for="profile-username" class="block text-sm font-medium text-gray-700">Username</label>
+                            <input type="text" id="profile-username" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" value="${currentUser.username}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Email</label>
+                            <p class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md">${currentUser.email}</p>
+                        </div>
+                        <h2 class="text-2xl font-semibold pt-4 mb-4">Shipping Address</h2>
+                        <div>
+                            <label for="profile-street" class="block text-sm font-medium text-gray-700">Street</label>
+                            <input type="text" id="profile-street" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" value="${address.street || ''}">
+                        </div>
+                        <div>
+                            <label for="profile-city" class="block text-sm font-medium text-gray-700">City</label>
+                            <input type="text" id="profile-city" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" value="${address.city || ''}">
+                        </div>
+                        <div>
+                            <label for="profile-postalCode" class="block text-sm font-medium text-gray-700">Postal Code</label>
+                            <input type="text" id="profile-postalCode" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" value="${address.postalCode || ''}">
+                        </div>
+                        <div>
+                            <label for="profile-country" class="block text-sm font-medium text-gray-700">Country</label>
+                            <input type="text" id="profile-country" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" value="${address.country || ''}">
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors">Save Changes</button>
+                    </form>
+                ` : `
+                    <div class="bg-white p-8 rounded-lg shadow-md mb-8 space-y-2">
+                        <div class="flex justify-between items-center">
+                           <h2 class="text-2xl font-semibold">User Details</h2>
+                           <button id="edit-profile-btn" class="text-indigo-600 hover:underline">Edit</button>
+                        </div>
+                        <p><strong>Username:</strong> ${currentUser.username}</p>
+                        <p><strong>Email:</strong> ${currentUser.email}</p>
+                        <h2 class="text-2xl font-semibold pt-4">Shipping Address</h2>
+                        <p><strong>Street:</strong> ${address.street || 'Not set'}</p>
+                        <p><strong>City:</strong> ${address.city || 'Not set'}</p>
+                        <p><strong>Postal Code:</strong> ${address.postalCode || 'Not set'}</p>
+                        <p><strong>Country:</strong> ${address.country || 'Not set'}</p>
+                    </div>
+                `;
+
+                pages.profile.innerHTML = `
+                    <div class="max-w-4xl mx-auto">
+                        <h1 class="text-3xl font-bold mb-8">My Profile</h1>
+                        <div id="profile-details-container">${profileDetailsHTML}</div>
+                        <div class="bg-white p-8 rounded-lg shadow-md mt-8">
+                            <h2 class="text-2xl font-semibold mb-4">Order History</h2>
+                            <div id="order-history-list" class="space-y-4">${ordersHTML}</div>
+                        </div>
+                    </div>`;
+                
+                document.getElementById('edit-profile-btn')?.addEventListener('click', () => renderProfilePage(true));
+                document.getElementById('profile-form')?.addEventListener('submit', handleProfileUpdate);
+                document.getElementById('order-history-list').addEventListener('click', (e) => {
+                    const orderCard = e.target.closest('[data-order-id]');
+                    if (orderCard) {
+                        const orderId = orderCard.dataset.orderId;
+                        const order = orders.find(o => o._id === orderId);
+                        renderOrderDetailPage(order);
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error rendering profile page:", error);
+                pages.profile.innerHTML = `<div class="text-center text-red-500"><p>Sorry, we couldn't load your profile. Please try again later.</p></div>`;
+            }
+        }
+        
+        async function renderOrderDetailPage(order) {
+            const orderItemsDetails = await Promise.all(
+                order.orderItems.map(item => fetchProduct(item.productId))
+            );
+
+            let itemsHTML = '';
+            let subtotal = 0;
+            order.orderItems.forEach(item => {
+                const product = orderItemsDetails.find(p => p._id === item.productId);
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                itemsHTML += `
+                    <div class="flex justify-between items-center py-2 border-b">
+                        <span>${product.name} (x${item.quantity})</span>
+                        <span>$${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+            
+            const tax = subtotal * 0.1;
+            const total = order.totalPrice;
+
+            pages.orderDetail.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                    <h1 class="text-3xl font-bold mb-4">Order Details</h1>
+                    <p class="mb-4"><strong>Order ID:</strong> ${order._id}</p>
+                    <p class="mb-6"><strong>Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+                    
+                    <h2 class="text-2xl font-semibold mb-4 border-t pt-4">Items</h2>
+                    <div class="space-y-2 mb-4">${itemsHTML}</div>
+
+                    <h2 class="text-2xl font-semibold mb-4 border-t pt-4">Summary</h2>
+                    <div class="space-y-2">
+                        <div class="flex justify-between"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+                        <div class="flex justify-between"><span>Tax (10%)</span><span>$${tax.toFixed(2)}</span></div>
+                        <div class="flex justify-between font-bold text-lg"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+                    </div>
+                    <button id="back-to-profile-btn" class="mt-8 text-indigo-600 hover:underline">&larr; Back to Profile</button>
+                </div>
+            `;
+            showPage('orderDetail');
+            document.getElementById('back-to-profile-btn').addEventListener('click', () => {
+                renderProfilePage();
+                showPage('profile');
+            });
+        }
+
+        // --- UI LOGIC ---
+        function showPage(pageName) {
+            Object.values(pages).forEach(page => page.classList.add('hidden'));
+            if (pages[pageName]) pages[pageName].classList.remove('hidden');
+            currentPage = pageName;
+            updateActiveNav();
+            
+            if (pageName === 'contact' && currentUser) {
+                document.getElementById('contact-name').value = currentUser.username;
+                document.getElementById('contact-email').value = currentUser.email;
+            }
+        }
+        function updateActiveNav() {
+            navItems.forEach(item => {
+                item.classList.toggle('active', item.dataset.page === currentPage);
+            });
+        }
+        function showMessage(message) {
+            modalMessage.textContent = message;
+            messageModal.classList.remove('hidden');
+        }
+        function updateUserUI() {
+            if (currentUser) {
+                authLinks.classList.add('hidden');
+                userInfo.classList.remove('hidden');
+                userInfo.classList.add('flex');
+                usernameDisplay.textContent = `Hi, ${currentUser.username}`;
+            } else {
+                authLinks.classList.remove('hidden');
+                userInfo.classList.add('hidden');
+                userInfo.classList.remove('flex');
+                usernameDisplay.textContent = '';
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                const userData = JSON.parse(savedUser);
+                // Simple session timeout check
+                if (userData.timestamp && (Date.now() - userData.timestamp < 30 * 60 * 1000)) {
+                    currentUser = userData;
+                    updateUserUI();
+                } else {
+                    localStorage.removeItem('currentUser');
+                }
+            }
+            fetchProducts();
+            showPage('products');
+        });
+
+        document.querySelector('nav').addEventListener('click', async (e) => {
+            const target = e.target.closest('.nav-item');
+            if (target && target.dataset.page) {
+                e.preventDefault();
+                const pageName = target.dataset.page;
+                if (pageName === 'profile') {
+                    if (currentUser) {
+                        showPage('profile');
+                        pages.profile.innerHTML = `<div class="text-center"><p>Loading profile...</p></div>`;
+                        await renderProfilePage();
+                    } else {
+                        showPage('login');
+                    }
+                } else {
+                    showPage(pageName);
+                }
+            }
+        });
+        document.getElementById('home-link').addEventListener('click', (e) => { e.preventDefault(); showPage('products'); });
+        cartButton.addEventListener('click', () => { renderCart(); showPage('cart'); });
+
+        productList.addEventListener('click', (e) => {
+            const addToCartBtn = e.target.closest('.add-to-cart-btn');
+            const buyNowBtn = e.target.closest('.buy-now-btn');
+            const quantityBtn = e.target.closest('.quantity-change-btn');
+            const productLink = e.target.closest('.cursor-pointer');
+
+            if (addToCartBtn) {
+                const productId = addToCartBtn.dataset.productId;
+                addToCart(productId, 1);
+            } else if (buyNowBtn) {
+                const productId = buyNowBtn.dataset.productId;
+                handleBuyNow(productId);
+            } else if (quantityBtn) {
+                const productId = quantityBtn.dataset.productId;
+                const change = parseInt(quantityBtn.dataset.change);
+                const itemInCart = cart.find(item => item.id === productId);
+                if (itemInCart) {
+                    updateCartQuantity(productId, itemInCart.quantity + change);
+                }
+            } else if (productLink) {
+                const productId = productLink.dataset.productId;
+                renderProductDetail(productId);
+            }
+        });
+
+        pages.productDetail.addEventListener('click', (e) => {
+            if (e.target.id === 'back-to-products') showPage('products');
+            const productId = e.target.dataset.productId;
+            if (!productId) return;
+
+            if (e.target.classList.contains('add-to-cart-btn')) {
+                const quantity = parseInt(document.querySelector(`.quantity-input[data-product-id="${productId}"]`).value);
+                addToCart(productId, quantity);
+            } else if (e.target.classList.contains('buy-now-btn')) {
+                handleBuyNow(productId);
+            }
+        });
+
+        pages.cart.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-from-cart-btn')) {
+                removeFromCart(e.target.dataset.productId);
+            } else if (e.target.id === 'checkout-btn') {
+                handleCheckout();
+            }
+        });
+        
+        pages.cart.addEventListener('change', (e) => {
+             if (e.target.classList.contains('cart-quantity-input')) {
+                const productId = e.target.dataset.productId;
+                const newQuantity = parseInt(e.target.value);
+                updateCartQuantity(productId, newQuantity);
+            }
+        });
+        
+        pages.profile.addEventListener('click', (e) => {
+            if (e.target.id === 'edit-profile-btn') {
+                renderProfilePage(true); // Re-render in editing mode
+            }
+        });
+
+        pages.profile.addEventListener('submit', async (e) => {
+            if (e.target.id === 'profile-form') {
+                e.preventDefault();
+                handleProfileUpdate();
+            }
+        });
+
+        contactMessageInput.addEventListener('input', () => {
+            const currentLength = contactMessageInput.value.length;
+            charCount.textContent = `${currentLength} / 1200 characters`;
+        });
+
+        contactForm.addEventListener('submit', handleContactSubmit);
+
+        document.getElementById('show-register').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('login-form-container').classList.add('hidden'); document.getElementById('register-form-container').classList.remove('hidden'); });
+        document.getElementById('show-login').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('register-form-container').classList.add('hidden'); document.getElementById('login-form-container').classList.remove('hidden'); });
+        modalClose.addEventListener('click', () => messageModal.classList.add('hidden'));
+        messageModal.addEventListener('click', (e) => { if (e.target === messageModal) messageModal.classList.add('hidden'); });
+        
+        logoutButton.addEventListener('click', () => {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUserUI();
+            showMessage('You have been logged out.');
+            showPage('products');
+        });
+
+        // --- CART & ORDER LOGIC ---
+        function addToCart(productId, quantity) {
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ id: productId, quantity: quantity });
+            }
+            updateCartCount();
+            showMessage(`Added to cart!`);
+            renderProducts();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartCount();
+            renderCart();
+            renderProducts();
+        }
+        
+        function updateCartQuantity(productId, quantity) {
+            if (quantity <= 0) {
+                removeFromCart(productId);
+                return;
+            }
+            const itemInCart = cart.find(item => item.id === productId);
+            if (itemInCart) itemInCart.quantity = quantity;
+            
+            updateCartCount();
+            if (currentPage === 'cart') renderCart();
+            renderProducts();
+        }
+
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        async function handleBuyNow(productId) {
+            addToCart(productId, 1);
+            await renderCart();
+            showPage('cart');
+        }
+        
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, email, password }) });
+                const data = await response.json();
+                showMessage(data.message);
+                if (response.ok) {
+                    document.getElementById('register-form-container').classList.add('hidden');
+                    document.getElementById('login-form-container').classList.remove('hidden');
+                    loginForm.reset();
+                }
+            } catch (error) { showMessage('Registration failed. Please try again.'); }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                const data = await response.json();
+                if (response.ok) {
+                    currentUser = data;
+                    currentUser.timestamp = Date.now(); // Set timestamp for session
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMessage(`Welcome back, ${currentUser.username}!`);
+                    updateUserUI();
+                    showPage('products');
+                } else { showMessage(data.message); }
+            } catch (error) { showMessage('Login failed. Please try again.'); }
+        });
+        
+        async function handleCheckout() {
+            if (!currentUser) { showMessage('Please login to proceed to checkout.'); showPage('login'); return; }
+            if (cart.length === 0) { showMessage('Your cart is empty.'); return; }
+            let total = 0;
+            const cartProductDetails = await Promise.all(cart.map(item => fetchProduct(item.id)));
+            const orderItems = cart.map(item => {
+                const product = cartProductDetails.find(p => p._id === item.id);
+                total += product.price * item.quantity;
+                return { productId: item.id, quantity: item.quantity, price: product.price };
+            });
+            total = total * 1.10;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, items: orderItems, total: total.toFixed(2) }) });
+                const data = await response.json();
+                if (response.ok) {
+                    showMessage(`Order #${data.orderDetails._id.substring(0,8)} placed successfully!`);
+                    cart = [];
+                    updateCartCount();
+                    renderProducts();
+                    showPage('products');
+                } else { showMessage(data.message); }
+            } catch (error) { showMessage('Could not place order. Please try again.'); }
+        }
+
+        async function handleProfileUpdate() {
+            if (!currentUser) return;
+            const updatedData = {
+                username: document.getElementById('profile-username').value,
+                address: {
+                    street: document.getElementById('profile-street').value,
+                    city: document.getElementById('profile-city').value,
+                    postalCode: document.getElementById('profile-postalCode').value,
+                    country: document.getElementById('profile-country').value,
+                }
+            };
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/users/profile/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedData)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    currentUser = {...currentUser, ...data};
+                    currentUser.timestamp = Date.now(); // Refresh timestamp
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMessage('Profile updated successfully!');
+                    updateUserUI();
+                    renderProfilePage(false);
+                } else {
+                    showMessage(data.message || 'Failed to update profile.');
+                }
+            } catch (error) {
+                showMessage('An error occurred. Please try again.');
+            }
+        }
+        
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const message = contactMessageInput.value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null);
+                    const errorMessage = errorData ? errorData.message : `Server responded with status: ${response.status}`;
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+                showMessage(data.message);
+                contactForm.reset();
+                charCount.textContent = '0 / 1200 characters';
+
+            } catch (error) {
+                console.error('Contact form submission error:', error);
+                showMessage(`An error occurred: ${error.message}. Please try again.`);
+            }
+        }
+
+    </script>
+</body>
+</html>
